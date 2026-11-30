@@ -12,12 +12,26 @@
   .legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #eef1f4; font-size: 12px; color: #3c4350; }
   .legend-group { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
   .legend-item { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .legend-right { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
   .legend-teams { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 11.5px; color: #4a5261; }
   .legend-teams strong { color: #1f2430; font-weight: 600; }
   .swatches { display: flex; gap: 3px; }
   .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 
-  /* Hauptbereich: Links Gantt-Chart, rechts Zeiterfassung */
+  .export-btn {
+    border: 1px solid #cfd5df;
+    background: #f8f9fb;
+    color: #1f2430;
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .export-btn:hover { background: #eef1f5; }
+  .sync-status { font-size: 11px; color: #5b6472; }
+
   .main-grid { display: flex; align-items: stretch; gap: 14px; }
   .chart-body { position: relative; overflow: hidden; flex: 1; min-width: 960px; }
 
@@ -90,7 +104,6 @@
   }
   .today { position: absolute; top: 26px; bottom: 26px; width: 2px; background: #d64545; z-index: 3; pointer-events: none; transform: translateX(-50%); }
 
-  /* Rechte Tabelle: Soll + Zeiterfassung (exakt auf Zeilenhöhen abgestimmt) */
   .time-panel { width: 374px; flex-shrink: 0; border-left: 1px solid #d7dbe1; padding-left: 12px; }
   .time-cols { display: grid; grid-template-columns: 50px repeat(5, 1fr) 48px; align-items: center; }
   .time-row { height: 30px; border-bottom: 1px solid #f1f3f6; }
@@ -122,6 +135,41 @@
   .time-input:hover { border-color: #d7dbe1; background: #fafbfc; }
   .time-input:focus { outline: none; border-color: #6b7fa8; background: #fff; }
   .time-input::placeholder { color: #c5cbd6; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 30, 50, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 10px;
+    border: 1px solid #d7dbe1;
+    max-width: 640px;
+    width: 100%;
+    padding: 18px;
+    box-shadow: 0 12px 32px rgba(20, 30, 50, 0.18);
+  }
+  .modal-box h3 { margin: 0 0 6px; font-size: 15px; }
+  .modal-box p { margin: 0 0 12px; font-size: 12px; color: #4a5261; line-height: 1.45; }
+  .modal-box textarea {
+    width: 100%;
+    height: 240px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11.5px;
+    border: 1px solid #cfd5df;
+    border-radius: 6px;
+    padding: 10px;
+    color: #1f2430;
+    background: #f8f9fb;
+  }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 </style>
 </head>
 <body>
@@ -154,21 +202,23 @@
             <span>CAD &amp; Druck</span>
           </div>
         </div>
-        <div class="legend-teams">
-          <span><strong>WM Team:</strong> Tom, Leo, Alex</span>
-          <span>|</span>
-          <span><strong>RM Team:</strong> Lukas, Anna</span>
+        <div class="legend-right">
+          <div class="legend-teams">
+            <span><strong>WM Team:</strong> Tom, Leo, Alex</span>
+            <span>|</span>
+            <span><strong>RM Team:</strong> Lukas, Anna</span>
+          </div>
+          <span class="sync-status" id="sync-status">Quelle: hours.json</span>
+          <button type="button" class="export-btn" id="open-export-btn">JSON für hours.json kopieren</button>
         </div>
       </div>
 
       <div class="main-grid">
-        <!-- Linke Seite: Gantt-Chart -->
         <div class="chart-body" id="gantt-body">
           <div class="break"><span>Vorlesungsfreie<br>Zeit</span></div>
 
           <div class="axis axis-top"><div class="cell">Woche</div><div class="cell">W1</div><div class="cell">W2</div><div class="cell">W3</div><div class="cell">W4</div><div class="cell">W5</div><div class="cell">W6</div><div class="cell">W7</div><div class="cell">W8</div><div class="cell">W9</div><div class="cell">W10</div><div class="cell">W11</div><div class="cell">W12</div></div>
 
-          <!-- Segment 1: Allgemein & Doku -->
           <div class="group-sep first"><div class="group-tag allg">Allgemein &amp; Doku</div><div></div></div>
 
           <div class="row cat" data-type="cat" data-cat="1"><div class="label cat">1. Dokumentation</div><div class="bar cat" style="grid-column:2 / 14;background:#8a6a91"></div></div>
@@ -185,7 +235,6 @@
           <div class="row sub" data-type="sub" data-cat="2"><div class="label sub">CAD Einarbeitung</div><div class="bar sub" style="grid-column:4 / 5;background:#a39aba">alle</div></div>
           <div class="row sub" data-type="sub" data-cat="2"><div class="label sub">3D-Druck Einarbeitung</div><div class="bar sub" style="grid-column:6 / 7;background:#a39aba">alle</div></div>
 
-          <!-- Segment 2: Wurfmechanismus -->
           <div class="group-sep"><div class="group-tag wurf">Wurfmechanismus</div><div></div></div>
 
           <div class="row cat" data-type="cat" data-cat="3"><div class="label cat">3. Arbeit mit Roboter</div><div class="bar cat" style="grid-column:2 / 9;background:#4f8a8b"></div></div>
@@ -198,7 +247,6 @@
           <div class="row cat" data-type="cat" data-cat="4"><div class="label cat">4. Optimierung</div><div class="bar cat" style="grid-column:11 / 13;background:#588c6c"></div></div>
           <div class="row sub" data-type="sub" data-cat="4"><div class="label sub">Optimierung (3 Kategorien)</div><div class="bar sub" style="grid-column:11 / 13;background:#8eb89e">WM Team</div></div>
 
-          <!-- Segment 3: CAD & Druck -->
           <div class="group-sep"><div class="group-tag cad">CAD &amp; Druck</div><div></div></div>
 
           <div class="row cat" data-type="cat" data-cat="5"><div class="label cat">5. Höhenverstellung</div><div class="bar cat" style="grid-column:2 / 10;background:#c29b48"></div></div>
@@ -226,7 +274,6 @@
           <div class="today" id="today"></div>
         </div>
 
-        <!-- Rechte Seite: Soll + Zeiterfassung -->
         <div class="time-panel" id="time-panel">
           <div class="time-cols time-head">
             <div>Soll</div>
@@ -251,14 +298,25 @@
       </div>
     </div>
   </div>
+
+  <div class="modal-backdrop" id="export-modal" aria-hidden="true">
+    <div class="modal-box">
+      <h3>JSON für <code>hours.json</code></h3>
+      <p>Kopiere diesen Inhalt und füge ihn in deine Datei <code>hours.json</code> im selben Ordner wie die HTML-Datei ein (auf GitHub direkt bearbeiten oder committen).</p>
+      <textarea id="json-output" readonly></textarea>
+      <div class="modal-actions">
+        <button type="button" class="export-btn" id="copy-json-btn">In Zwischenablage kopieren</button>
+        <button type="button" class="export-btn" id="close-modal-btn">Schließen</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
-      // 1. Heute-Linie
-      const start = new Date(2026, 10, 2); // Mo, 02.11.2026 (Start W1)
-      const end = new Date(2027, 0, 25);   // Mo, 25.01.2027 (Ende W12, genau 84 Tage)
+      const start = new Date(2026, 10, 2);
+      const end = new Date(2027, 0, 25);
       const now = new Date();
       const todayEl = document.getElementById("today");
-
       const ratio = (now - start) / (end - start);
       if (ratio < 0 || ratio > 1) {
         todayEl.style.display = "none";
@@ -266,22 +324,22 @@
         todayEl.style.left = `calc(210px + ((100% - 210px) * ${ratio}))`;
       }
 
-      // 2. Soll- & Zeiterfassungs-Tabelle passend zu jeder Zeile des Gantt-Charts aufbauen
       const members = ["Alex", "Leo", "Tom", "Anna", "Lukas"];
       const ganttItems = document.querySelectorAll("#gantt-body .group-sep, #gantt-body .row");
       const timeRowsContainer = document.getElementById("time-rows");
-      const storageKey = "mach_gantt_hours_v2";
-      let saved = { hours: {}, targets: {} };
+      const statusEl = document.getElementById("sync-status");
+      const storageKey = "mach_gantt_hours_v3";
+
+      let state = { hours: {}, targets: {} };
       try {
-        const raw = JSON.parse(localStorage.getItem(storageKey) || "{}");
-        saved = {
-          hours: raw.hours || raw || {},
-          targets: raw.targets || {}
-        };
+        const local = JSON.parse(localStorage.getItem(storageKey) || "null");
+        if (local && typeof local === "object") {
+          state = { hours: local.hours || {}, targets: local.targets || {} };
+        }
       } catch (e) {}
 
-      function persist() {
-        try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (e) {}
+      function persistLocal() {
+        try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch (e) {}
       }
 
       let subIdx = 0;
@@ -322,6 +380,7 @@
         } else {
           row.dataset.type = "sub";
           const currentSub = subIdx++;
+          const tKey = `sub_${currentSub}`;
 
           const targetCell = document.createElement("div");
           targetCell.className = "time-cell target";
@@ -331,14 +390,11 @@
           targetInput.min = "0";
           targetInput.placeholder = "–";
           targetInput.className = "time-input target-input";
+          targetInput.dataset.tkey = tKey;
           targetInput.dataset.cat = catId;
-          const tKey = `sub_${currentSub}`;
-          if (saved.targets[tKey] !== undefined && saved.targets[tKey] !== "") {
-            targetInput.value = saved.targets[tKey];
-          }
           targetInput.addEventListener("input", () => {
-            saved.targets[tKey] = targetInput.value;
-            persist();
+            state.targets[tKey] = targetInput.value;
+            persistLocal();
             recalc();
           });
           targetCell.appendChild(targetInput);
@@ -353,15 +409,13 @@
             input.min = "0";
             input.placeholder = "–";
             input.className = "time-input";
+            const hKey = `${currentSub}_${mIdx}`;
+            input.dataset.hkey = hKey;
             input.dataset.cat = catId;
             input.dataset.member = mIdx;
-            const key = `${currentSub}_${mIdx}`;
-            if (saved.hours[key] !== undefined && saved.hours[key] !== "") {
-              input.value = saved.hours[key];
-            }
             input.addEventListener("input", () => {
-              saved.hours[key] = input.value;
-              persist();
+              state.hours[hKey] = input.value;
+              persistLocal();
               recalc();
             });
             cell.appendChild(input);
@@ -374,6 +428,18 @@
         }
         timeRowsContainer.appendChild(row);
       });
+
+      function applyStateToInputs() {
+        document.querySelectorAll(".target-input").forEach((inp) => {
+          const val = state.targets[inp.dataset.tkey];
+          inp.value = val !== undefined && val !== "" ? val : "";
+        });
+        document.querySelectorAll('.time-input:not(.target-input)').forEach((inp) => {
+          const val = state.hours[inp.dataset.hkey];
+          inp.value = val !== undefined && val !== "" ? val : "";
+        });
+        recalc();
+      }
 
       function fmt(n) {
         return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
@@ -428,7 +494,54 @@
         footCells[6].textContent = fmt(grandTotal);
       }
 
-      recalc();
+      fetch("./hours.json", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data === "object") {
+            state = {
+              targets: Object.assign({}, state.targets, data.targets || {}),
+              hours: Object.assign({}, state.hours, data.hours || {})
+            };
+            statusEl.textContent = "Geladen aus hours.json";
+          } else {
+            statusEl.textContent = "Keine hours.json gefunden (lokal)";
+          }
+          applyStateToInputs();
+        })
+        .catch(() => {
+          statusEl.textContent = "Lokaler Modus (hours.json nicht geladen)";
+          applyStateToInputs();
+        });
+
+      applyStateToInputs();
+
+      const modal = document.getElementById("export-modal");
+      const output = document.getElementById("json-output");
+      document.getElementById("open-export-btn").addEventListener("click", () => {
+        const cleanTargets = {};
+        Object.keys(state.targets).sort().forEach((k) => {
+          if (state.targets[k] !== "") cleanTargets[k] = state.targets[k];
+        });
+        const cleanHours = {};
+        Object.keys(state.hours).sort().forEach((k) => {
+          if (state.hours[k] !== "") cleanHours[k] = state.hours[k];
+        });
+        output.value = JSON.stringify({ targets: cleanTargets, hours: cleanHours }, null, 2);
+        modal.classList.add("open");
+      });
+
+      document.getElementById("copy-json-btn").addEventListener("click", () => {
+        output.select();
+        navigator.clipboard?.writeText(output.value);
+      });
+
+      document.getElementById("close-modal-btn").addEventListener("click", () => {
+        modal.classList.remove("open");
+      });
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.classList.remove("open");
+      });
     })();
   </script>
 </div>
