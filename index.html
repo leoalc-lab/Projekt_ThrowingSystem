@@ -8,34 +8,58 @@
   * { box-sizing: border-box; }
   body { margin: 0; padding: 28px; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: #f6f7f9; color: #1f2430; }
   .scroller { overflow-x: auto; }
-  .chart { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 16px 16px 12px; box-shadow: 0 1px 3px rgba(20,30,50,.05); min-width: 1020px; }
-  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #eef1f4; font-size: 12px; color: #3c4350; }
+  .chart { background: #fff; border: 1px solid #e2e5ea; border-radius: 10px; padding: 16px 16px 12px; box-shadow: 0 1px 3px rgba(20,30,50,.05); min-width: 1380px; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 20px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #eef1f4; font-size: 12px; color: #3c4350; }
+  .legend-group { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
   .legend-item { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+  .legend-teams { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-size: 11.5px; color: #4a5261; }
+  .legend-teams strong { color: #1f2430; font-weight: 600; }
   .swatches { display: flex; gap: 3px; }
   .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
-  .chart-body { position: relative; overflow: hidden; }
-  .axis { display: grid; grid-template-columns: 210px repeat(12, 1fr); font-size: 10px; color: #5b6472; padding: 4px 0; position: relative; z-index: 2; }
+
+  /* Hauptbereich: Links Gantt-Chart, rechts Zeiterfassung */
+  .main-grid { display: flex; align-items: stretch; gap: 14px; }
+  .chart-body { position: relative; overflow: hidden; flex: 1; min-width: 960px; }
+
+  .axis { display: grid; grid-template-columns: 210px repeat(12, 1fr); font-size: 10px; color: #5b6472; height: 26px; align-items: center; position: relative; z-index: 2; }
   .axis .cell:first-child { text-align: left; color: #3c4350; font-size: 12px; border-left: none; padding-left: 0; }
   .axis .cell { text-align: center; border-left: 1px solid #eef1f4; padding: 0 4px; }
   .axis-top { font-weight: 600; color: #3c4350; border-bottom: 1px solid #d7dbe1; margin-bottom: 8px; }
   .axis-bottom { border-top: 1px solid #d7dbe1; margin-top: 6px; }
-  .group-sep { display: grid; grid-template-columns: 210px 1fr; align-items: center; margin-top: 10px; padding-top: 8px; border-top: 1px solid #e6e9ef; position: relative; z-index: 2; }
-  .group-sep.first { margin-top: 0; padding-top: 2px; border-top: none; }
+
+  .group-sep { display: grid; grid-template-columns: 210px 1fr; align-items: center; height: 24px; margin-top: 10px; padding-top: 6px; border-top: 1px solid #e6e9ef; position: relative; z-index: 2; }
+  .group-sep.first { margin-top: 0; padding-top: 0; border-top: none; height: 22px; }
   .group-tag { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding-right: 8px; }
-  .group-tag.doku { color: #75567c; }
+  .group-tag.allg { color: #6f597d; }
   .group-tag.wurf { color: #46727a; }
   .group-tag.cad { color: #a86442; }
-  .row { display: grid; grid-template-columns: 210px repeat(12, 1fr); align-items: center; min-height: 28px; gap: 0; position: relative; z-index: 2; }
-  .row.cat { min-height: 34px; }
-  .label { padding: 3px 10px 3px 0; font-size: 13px; line-height: 1.25; }
+
+  .row { display: grid; grid-template-columns: 210px repeat(12, 1fr); align-items: center; height: 30px; gap: 0; position: relative; z-index: 2; }
+  .row.cat { height: 34px; }
+  .label { padding: 2px 10px 2px 0; font-size: 13px; line-height: 1.15; }
   .label.cat { font-weight: 600; }
   .label.sub { font-size: 12px; color: #4a5261; padding-left: 12px; }
-  .bar { height: 15px; border-radius: 4px; }
+  .bar {
+    height: 16px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+    text-shadow: 0 1px 1px rgba(20, 30, 50, 0.25);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
   .bar.cat { height: 22px; border-radius: 5px; }
+
   .break {
     position: absolute;
-    top: 25px;
-    bottom: 25px;
+    top: 26px;
+    bottom: 26px;
     left: calc(210px + ((100% - 210px) * (7 / 12)));
     width: calc((100% - 210px) * (2 / 12));
     background: repeating-linear-gradient(
@@ -64,7 +88,40 @@
     border-radius: 4px;
     line-height: 1.3;
   }
-  .today { position: absolute; top: 25px; bottom: 25px; width: 2px; background: #d64545; z-index: 3; pointer-events: none; transform: translateX(-50%); }
+  .today { position: absolute; top: 26px; bottom: 26px; width: 2px; background: #d64545; z-index: 3; pointer-events: none; transform: translateX(-50%); }
+
+  /* Rechte Tabelle: Soll + Zeiterfassung (exakt auf Zeilenhöhen abgestimmt) */
+  .time-panel { width: 374px; flex-shrink: 0; border-left: 1px solid #d7dbe1; padding-left: 12px; }
+  .time-cols { display: grid; grid-template-columns: 50px repeat(5, 1fr) 48px; align-items: center; }
+  .time-row { height: 30px; border-bottom: 1px solid #f1f3f6; }
+  .time-row.cat { height: 34px; background: #f8f9fb; border-bottom: 1px solid #e6e9ef; font-weight: 600; }
+  .time-head { height: 26px; font-size: 11px; font-weight: 600; color: #3c4350; border-bottom: 1px solid #d7dbe1; margin-bottom: 8px; text-align: center; }
+  .time-sep { height: 24px; margin-top: 10px; padding-top: 6px; border-top: 1px solid #e6e9ef; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: #6b7485; display: flex; align-items: center; }
+  .time-sep.first { margin-top: 0; padding-top: 0; border-top: none; height: 22px; }
+  .time-foot { height: 26px; font-size: 11px; font-weight: 700; color: #1f2430; border-top: 1px solid #d7dbe1; margin-top: 6px; text-align: center; background: #f8f9fb; }
+
+  .time-cell { height: 100%; display: flex; align-items: center; justify-content: center; border-left: 1px solid #eef1f4; font-size: 11px; color: #3c4350; }
+  .time-cell:first-child { border-left: none; }
+  .time-cell.target { color: #53496b; background: rgba(116, 105, 143, 0.06); border-right: 1px solid #d7dbe1; font-weight: 600; }
+  .time-cell.sum { font-weight: 600; color: #1f2430; background: rgba(238, 241, 244, 0.45); }
+  .time-input {
+    width: 100%;
+    height: 22px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    text-align: center;
+    font-family: inherit;
+    font-size: 11px;
+    color: #1f2430;
+    padding: 0 2px;
+    -moz-appearance: textfield;
+  }
+  .time-input::-webkit-outer-spin-button,
+  .time-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .time-input:hover { border-color: #d7dbe1; background: #fafbfc; }
+  .time-input:focus { outline: none; border-color: #6b7fa8; background: #fff; }
+  .time-input::placeholder { color: #c5cbd6; }
 </style>
 </head>
 <body>
@@ -72,96 +129,131 @@
   <div class="scroller">
     <div class="chart">
       <div class="legend">
-        <div class="legend-item">
-          <span class="swatches">
-            <span class="swatch" style="background:#8a6a91"></span>
-          </span>
-          <span>Organisation &amp; Doku</span>
+        <div class="legend-group">
+          <div class="legend-item">
+            <span class="swatches">
+              <span class="swatch" style="background:#8a6a91"></span>
+              <span class="swatch" style="background:#74698f"></span>
+            </span>
+            <span>Allgemein &amp; Doku</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatches">
+              <span class="swatch" style="background:#4f8a8b"></span>
+              <span class="swatch" style="background:#588c6c"></span>
+            </span>
+            <span>Wurfmechanismus</span>
+          </div>
+          <div class="legend-item">
+            <span class="swatches">
+              <span class="swatch" style="background:#c29b48"></span>
+              <span class="swatch" style="background:#c97e4a"></span>
+              <span class="swatch" style="background:#c46250"></span>
+              <span class="swatch" style="background:#ad505a"></span>
+            </span>
+            <span>CAD &amp; Druck</span>
+          </div>
         </div>
-        <div class="legend-item">
-          <span class="swatches">
-            <span class="swatch" style="background:#6b7fa8"></span>
-            <span class="swatch" style="background:#4f8a8b"></span>
-            <span class="swatch" style="background:#588c6c"></span>
-          </span>
-          <span>Wurfmechanismus</span>
-        </div>
-        <div class="legend-item">
-          <span class="swatches">
-            <span class="swatch" style="background:#c29b48"></span>
-            <span class="swatch" style="background:#c97e4a"></span>
-            <span class="swatch" style="background:#c46250"></span>
-            <span class="swatch" style="background:#ad505a"></span>
-          </span>
-          <span>CAD &amp; Druck</span>
+        <div class="legend-teams">
+          <span><strong>WM Team:</strong> Tom, Leo, Alex</span>
+          <span>|</span>
+          <span><strong>RM Team:</strong> Lukas, Anna</span>
         </div>
       </div>
 
-      <div class="chart-body">
-        <div class="break"><span>Vorlesungsfreie<br>Zeit</span></div>
+      <div class="main-grid">
+        <!-- Linke Seite: Gantt-Chart -->
+        <div class="chart-body" id="gantt-body">
+          <div class="break"><span>Vorlesungsfreie<br>Zeit</span></div>
 
-        <div class="axis axis-top"><div class="cell">Woche</div><div class="cell">W1</div><div class="cell">W2</div><div class="cell">W3</div><div class="cell">W4</div><div class="cell">W5</div><div class="cell">W6</div><div class="cell">W7</div><div class="cell">W8</div><div class="cell">W9</div><div class="cell">W10</div><div class="cell">W11</div><div class="cell">W12</div></div>
+          <div class="axis axis-top"><div class="cell">Woche</div><div class="cell">W1</div><div class="cell">W2</div><div class="cell">W3</div><div class="cell">W4</div><div class="cell">W5</div><div class="cell">W6</div><div class="cell">W7</div><div class="cell">W8</div><div class="cell">W9</div><div class="cell">W10</div><div class="cell">W11</div><div class="cell">W12</div></div>
 
-        <!-- Segment 1: Organisation & Doku -->
-        <div class="group-sep first"><div class="group-tag doku">Organisation &amp; Doku</div><div></div></div>
+          <!-- Segment 1: Allgemein & Doku -->
+          <div class="group-sep first"><div class="group-tag allg">Allgemein &amp; Doku</div><div></div></div>
 
-        <div class="row cat"><div class="label cat">1. Dokumentation</div><div class="bar cat" style="grid-column:2 / 14;background:#8a6a91"></div></div>
-        <div class="row sub"><div class="label sub">Git Setup</div><div class="bar sub" style="grid-column:2 / 3;background:#b39ab8"></div></div>
-        <div class="row sub"><div class="label sub">GitHub Struktur Setup</div><div class="bar sub" style="grid-column:2 / 3;background:#b39ab8"></div></div>
-        <div class="row sub"><div class="label sub">Gantt Chart erstellen</div><div class="bar sub" style="grid-column:4 / 5;background:#b39ab8"></div></div>
-        <div class="row sub"><div class="label sub">Finale Dokumentation</div><div class="bar sub" style="grid-column:12 / 14;background:#b39ab8"></div></div>
+          <div class="row cat" data-type="cat" data-cat="1"><div class="label cat">1. Dokumentation</div><div class="bar cat" style="grid-column:2 / 14;background:#8a6a91"></div></div>
+          <div class="row sub" data-type="sub" data-cat="1"><div class="label sub">Git Setup</div><div class="bar sub" style="grid-column:2 / 3;background:#b39ab8">alle</div></div>
+          <div class="row sub" data-type="sub" data-cat="1"><div class="label sub">GitHub Struktur Setup</div><div class="bar sub" style="grid-column:2 / 3;background:#b39ab8">alle</div></div>
+          <div class="row sub" data-type="sub" data-cat="1"><div class="label sub">Gantt Chart erstellen</div><div class="bar sub" style="grid-column:4 / 5;background:#b39ab8">leo</div></div>
+          <div class="row sub" data-type="sub" data-cat="1"><div class="label sub">Dokumentation WM</div><div class="bar sub" style="grid-column:2 / 12;background:#b39ab8">leo</div></div>
+          <div class="row sub" data-type="sub" data-cat="1"><div class="label sub">Dokumentation RM</div><div class="bar sub" style="grid-column:2 / 12;background:#b39ab8">Anna</div></div>
+          <div class="row sub" data-type="sub" data-cat="1"><div class="label sub">Finale Dokumentation</div><div class="bar sub" style="grid-column:12 / 14;background:#b39ab8">alle</div></div>
+          <div class="row sub" data-type="sub" data-cat="1"><div class="label sub">Abgabe</div><div class="bar sub" style="grid-column:13 / 14;background:#b39ab8">alle</div></div>
 
-        <!-- Segment 2: Wurfmechanismus -->
-        <div class="group-sep"><div class="group-tag wurf">Wurfmechanismus</div><div></div></div>
+          <div class="row cat" data-type="cat" data-cat="2"><div class="label cat">2. Einarbeitung</div><div class="bar cat" style="grid-column:3 / 7;background:#74698f"></div></div>
+          <div class="row sub" data-type="sub" data-cat="2"><div class="label sub">Git Einarbeitung</div><div class="bar sub" style="grid-column:3 / 4;background:#a39aba">alle</div></div>
+          <div class="row sub" data-type="sub" data-cat="2"><div class="label sub">CAD Einarbeitung</div><div class="bar sub" style="grid-column:4 / 5;background:#a39aba">alle</div></div>
+          <div class="row sub" data-type="sub" data-cat="2"><div class="label sub">3D-Druck Einarbeitung</div><div class="bar sub" style="grid-column:6 / 7;background:#a39aba">alle</div></div>
 
-        <div class="row cat"><div class="label cat">2. Einarbeitung</div><div class="bar cat" style="grid-column:2 / 7;background:#6b7fa8"></div></div>
-        <div class="row sub"><div class="label sub">URSim Setup</div><div class="bar sub" style="grid-column:2 / 3;background:#9aa9c6"></div></div>
-        <div class="row sub"><div class="label sub">Git Einarbeitung</div><div class="bar sub" style="grid-column:3 / 4;background:#9aa9c6"></div></div>
-        <div class="row sub"><div class="label sub">CAD Einarbeitung</div><div class="bar sub" style="grid-column:4 / 5;background:#9aa9c6"></div></div>
-        <div class="row sub"><div class="label sub">3D-Druck Einarbeitung</div><div class="bar sub" style="grid-column:6 / 7;background:#9aa9c6"></div></div>
+          <!-- Segment 2: Wurfmechanismus -->
+          <div class="group-sep"><div class="group-tag wurf">Wurfmechanismus</div><div></div></div>
 
-        <div class="row cat"><div class="label cat">3. Arbeit mit Roboter</div><div class="bar cat" style="grid-column:2 / 9;background:#4f8a8b"></div></div>
-        <div class="row sub"><div class="label sub">Erste Versuche in URSim</div><div class="bar sub" style="grid-column:2 / 3;background:#88b4b5"></div></div>
-        <div class="row sub"><div class="label sub">Erste Versuche am Roboter</div><div class="bar sub" style="grid-column:3 / 4;background:#88b4b5"></div></div>
-        <div class="row sub"><div class="label sub">Zielposition festlegen (Austausch)</div><div class="bar sub" style="grid-column:4 / 7;background:#88b4b5"></div></div>
-        <div class="row sub"><div class="label sub">Wurfbewegung festlegen</div><div class="bar sub" style="grid-column:4 / 8;background:#88b4b5"></div></div>
-        <div class="row sub"><div class="label sub">Ball Aufnahme / Loslassen (Timing)</div><div class="bar sub" style="grid-column:5 / 9;background:#88b4b5"></div></div>
+          <div class="row cat" data-type="cat" data-cat="3"><div class="label cat">3. Arbeit mit Roboter</div><div class="bar cat" style="grid-column:2 / 9;background:#4f8a8b"></div></div>
+          <div class="row sub" data-type="sub" data-cat="3"><div class="label sub">Erste Versuche in URSim</div><div class="bar sub" style="grid-column:2 / 3;background:#88b4b5">WM Team</div></div>
+          <div class="row sub" data-type="sub" data-cat="3"><div class="label sub">Erste Versuche am Roboter</div><div class="bar sub" style="grid-column:3 / 4;background:#88b4b5">WM Team</div></div>
+          <div class="row sub" data-type="sub" data-cat="3"><div class="label sub">Zielposition festlegen (Austausch)</div><div class="bar sub" style="grid-column:4 / 7;background:#88b4b5">alle</div></div>
+          <div class="row sub" data-type="sub" data-cat="3"><div class="label sub">Wurfbewegung festlegen</div><div class="bar sub" style="grid-column:4 / 8;background:#88b4b5">WM Team</div></div>
+          <div class="row sub" data-type="sub" data-cat="3"><div class="label sub">Ball Aufnahme / Loslassen (Timing)</div><div class="bar sub" style="grid-column:5 / 9;background:#88b4b5">WM Team</div></div>
 
-        <div class="row cat"><div class="label cat">4. Test &amp; Optimierung</div><div class="bar cat" style="grid-column:11 / 14;background:#588c6c"></div></div>
-        <div class="row sub"><div class="label sub">Optimierung (3 Kategorien)</div><div class="bar sub" style="grid-column:11 / 13;background:#8eb89e"></div></div>
-        <div class="row sub"><div class="label sub">Abgabe</div><div class="bar sub" style="grid-column:13 / 14;background:#8eb89e"></div></div>
+          <div class="row cat" data-type="cat" data-cat="4"><div class="label cat">4. Optimierung</div><div class="bar cat" style="grid-column:11 / 13;background:#588c6c"></div></div>
+          <div class="row sub" data-type="sub" data-cat="4"><div class="label sub">Optimierung (3 Kategorien)</div><div class="bar sub" style="grid-column:11 / 13;background:#8eb89e">WM Team</div></div>
 
-        <!-- Segment 3: CAD & Druck -->
-        <div class="group-sep"><div class="group-tag cad">CAD &amp; Druck</div><div></div></div>
+          <!-- Segment 3: CAD & Druck -->
+          <div class="group-sep"><div class="group-tag cad">CAD &amp; Druck</div><div></div></div>
 
-        <div class="row cat"><div class="label cat">5. Höhenverstellung</div><div class="bar cat" style="grid-column:2 / 10;background:#c29b48"></div></div>
-        <div class="row sub"><div class="label sub">Konzept für modulare Stapelung</div><div class="bar sub" style="grid-column:2 / 3;background:#dec182"></div></div>
-        <div class="row sub"><div class="label sub">CAD Modell</div><div class="bar sub" style="grid-column:2 / 3;background:#dec182"></div></div>
-        <div class="row sub"><div class="label sub">Druck</div><div class="bar sub" style="grid-column:6 / 10;background:#dec182"></div></div>
+          <div class="row cat" data-type="cat" data-cat="5"><div class="label cat">5. Höhenverstellung</div><div class="bar cat" style="grid-column:2 / 10;background:#c29b48"></div></div>
+          <div class="row sub" data-type="sub" data-cat="5"><div class="label sub">Konzept für modulare Stapelung</div><div class="bar sub" style="grid-column:2 / 3;background:#dec182"></div></div>
+          <div class="row sub" data-type="sub" data-cat="5"><div class="label sub">CAD Modell</div><div class="bar sub" style="grid-column:2 / 3;background:#dec182">Lukas</div></div>
+          <div class="row sub" data-type="sub" data-cat="5"><div class="label sub">Druck</div><div class="bar sub" style="grid-column:6 / 10;background:#dec182"></div></div>
 
-        <div class="row cat"><div class="label cat">6. Auffangsystem</div><div class="bar cat" style="grid-column:3 / 10;background:#c97e4a"></div></div>
-        <div class="row sub"><div class="label sub">Konstruktion eines Auffangsystems</div><div class="bar sub" style="grid-column:3 / 5;background:#e2aa83"></div></div>
-        <div class="row sub"><div class="label sub">CAD Modell</div><div class="bar sub" style="grid-column:4 / 6;background:#e2aa83"></div></div>
-        <div class="row sub"><div class="label sub">Druck</div><div class="bar sub" style="grid-column:6 / 10;background:#e2aa83"></div></div>
+          <div class="row cat" data-type="cat" data-cat="6"><div class="label cat">6. Auffangsystem</div><div class="bar cat" style="grid-column:3 / 10;background:#c97e4a"></div></div>
+          <div class="row sub" data-type="sub" data-cat="6"><div class="label sub">Konstruktion eines Auffangsystems</div><div class="bar sub" style="grid-column:3 / 5;background:#e2aa83"></div></div>
+          <div class="row sub" data-type="sub" data-cat="6"><div class="label sub">CAD Modell</div><div class="bar sub" style="grid-column:4 / 6;background:#e2aa83">Anna</div></div>
+          <div class="row sub" data-type="sub" data-cat="6"><div class="label sub">Druck</div><div class="bar sub" style="grid-column:6 / 10;background:#e2aa83"></div></div>
 
-        <div class="row cat"><div class="label cat">7. Ziel</div><div class="bar cat" style="grid-column:3 / 10;background:#c46250"></div></div>
-        <div class="row sub"><div class="label sub">Konzept eines Ziels um die Kugel optimal zu stoppen</div><div class="bar sub" style="grid-column:3 / 5;background:#de9487"></div></div>
-        <div class="row sub"><div class="label sub">CAD Modell</div><div class="bar sub" style="grid-column:4 / 6;background:#de9487"></div></div>
-        <div class="row sub"><div class="label sub">Druck</div><div class="bar sub" style="grid-column:6 / 10;background:#de9487"></div></div>
+          <div class="row cat" data-type="cat" data-cat="7"><div class="label cat">7. Ziel</div><div class="bar cat" style="grid-column:3 / 10;background:#c46250"></div></div>
+          <div class="row sub" data-type="sub" data-cat="7"><div class="label sub">Konzept eines Ziels um die Kugel optimal zu stoppen</div><div class="bar sub" style="grid-column:3 / 5;background:#de9487"></div></div>
+          <div class="row sub" data-type="sub" data-cat="7"><div class="label sub">CAD Modell</div><div class="bar sub" style="grid-column:4 / 6;background:#de9487">Lukas</div></div>
+          <div class="row sub" data-type="sub" data-cat="7"><div class="label sub">Druck</div><div class="bar sub" style="grid-column:6 / 10;background:#de9487"></div></div>
 
-        <div class="row cat"><div class="label cat">8. Bahn</div><div class="bar cat" style="grid-column:3 / 12;background:#ad505a"></div></div>
-        <div class="row sub"><div class="label sub">Konzept</div><div class="bar sub" style="grid-column:3 / 5;background:#cf8890"></div></div>
-        <div class="row sub"><div class="label sub">Anschluss zum Auffangsystem</div><div class="bar sub" style="grid-column:4 / 5;background:#cf8890"></div></div>
-        <div class="row sub"><div class="label sub">Fertigung</div><div class="bar sub" style="grid-column:9 / 12;background:#cf8890"></div></div>
+          <div class="row cat" data-type="cat" data-cat="8"><div class="label cat">8. Bahn</div><div class="bar cat" style="grid-column:3 / 12;background:#ad505a"></div></div>
+          <div class="row sub" data-type="sub" data-cat="8"><div class="label sub">Konzept</div><div class="bar sub" style="grid-column:3 / 5;background:#cf8890"></div></div>
+          <div class="row sub" data-type="sub" data-cat="8"><div class="label sub">Anschluss zum Auffangsystem</div><div class="bar sub" style="grid-column:4 / 5;background:#cf8890"></div></div>
+          <div class="row sub" data-type="sub" data-cat="8"><div class="label sub">Fertigung</div><div class="bar sub" style="grid-column:9 / 12;background:#cf8890"></div></div>
 
-        <div class="axis axis-bottom"><div class="cell">Meeting/Dienstag</div><div class="cell">03.11.</div><div class="cell">10.11.</div><div class="cell">17.11.</div><div class="cell">24.11.</div><div class="cell">01.12.</div><div class="cell">08.12.</div><div class="cell">15.12.</div><div class="cell">22.12.</div><div class="cell">29.12.</div><div class="cell">05.01.</div><div class="cell">12.01.</div><div class="cell">19.01.</div></div>
+          <div class="axis axis-bottom"><div class="cell">Meeting/Dienstag</div><div class="cell">03.11.</div><div class="cell">10.11.</div><div class="cell">17.11.</div><div class="cell">24.11.</div><div class="cell">01.12.</div><div class="cell">08.12.</div><div class="cell">15.12.</div><div class="cell">22.12.</div><div class="cell">29.12.</div><div class="cell">05.01.</div><div class="cell">12.01.</div><div class="cell">19.01.</div></div>
 
-        <div class="today" id="today"></div>
+          <div class="today" id="today"></div>
+        </div>
+
+        <!-- Rechte Seite: Soll + Zeiterfassung -->
+        <div class="time-panel" id="time-panel">
+          <div class="time-cols time-head">
+            <div>Soll</div>
+            <div>Alex</div>
+            <div>Leo</div>
+            <div>Tom</div>
+            <div>Anna</div>
+            <div>Lukas</div>
+            <div>&Sigma; Ist</div>
+          </div>
+          <div id="time-rows"></div>
+          <div class="time-cols time-foot" id="time-foot">
+            <div class="time-cell target">0</div>
+            <div class="time-cell">0</div>
+            <div class="time-cell">0</div>
+            <div class="time-cell">0</div>
+            <div class="time-cell">0</div>
+            <div class="time-cell">0</div>
+            <div class="time-cell sum">0</div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
   <script>
     (function () {
+      // 1. Heute-Linie
       const start = new Date(2026, 10, 2); // Mo, 02.11.2026 (Start W1)
       const end = new Date(2027, 0, 25);   // Mo, 25.01.2027 (Ende W12, genau 84 Tage)
       const now = new Date();
@@ -173,6 +265,170 @@
       } else {
         todayEl.style.left = `calc(210px + ((100% - 210px) * ${ratio}))`;
       }
+
+      // 2. Soll- & Zeiterfassungs-Tabelle passend zu jeder Zeile des Gantt-Charts aufbauen
+      const members = ["Alex", "Leo", "Tom", "Anna", "Lukas"];
+      const ganttItems = document.querySelectorAll("#gantt-body .group-sep, #gantt-body .row");
+      const timeRowsContainer = document.getElementById("time-rows");
+      const storageKey = "mach_gantt_hours_v2";
+      let saved = { hours: {}, targets: {} };
+      try {
+        const raw = JSON.parse(localStorage.getItem(storageKey) || "{}");
+        saved = {
+          hours: raw.hours || raw || {},
+          targets: raw.targets || {}
+        };
+      } catch (e) {}
+
+      function persist() {
+        try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (e) {}
+      }
+
+      let subIdx = 0;
+      ganttItems.forEach((el) => {
+        if (el.classList.contains("group-sep")) {
+          const sep = document.createElement("div");
+          sep.className = "time-sep" + (el.classList.contains("first") ? " first" : "");
+          sep.textContent = el.classList.contains("first") ? "Soll & Zeiterfassung (h)" : "";
+          timeRowsContainer.appendChild(sep);
+          return;
+        }
+
+        const isCat = el.classList.contains("cat");
+        const catId = el.dataset.cat;
+        const row = document.createElement("div");
+        row.className = "time-cols time-row " + (isCat ? "cat" : "sub");
+        row.dataset.cat = catId;
+
+        if (isCat) {
+          row.dataset.type = "cat";
+          const targetCell = document.createElement("div");
+          targetCell.className = "time-cell target";
+          targetCell.dataset.role = "cat-target";
+          targetCell.textContent = "0";
+          row.appendChild(targetCell);
+
+          members.forEach((_, mIdx) => {
+            const cell = document.createElement("div");
+            cell.className = "time-cell";
+            cell.dataset.member = mIdx;
+            cell.textContent = "0";
+            row.appendChild(cell);
+          });
+          const sumCell = document.createElement("div");
+          sumCell.className = "time-cell sum";
+          sumCell.textContent = "0";
+          row.appendChild(sumCell);
+        } else {
+          row.dataset.type = "sub";
+          const currentSub = subIdx++;
+
+          const targetCell = document.createElement("div");
+          targetCell.className = "time-cell target";
+          const targetInput = document.createElement("input");
+          targetInput.type = "number";
+          targetInput.step = "0.5";
+          targetInput.min = "0";
+          targetInput.placeholder = "–";
+          targetInput.className = "time-input target-input";
+          targetInput.dataset.cat = catId;
+          const tKey = `sub_${currentSub}`;
+          if (saved.targets[tKey] !== undefined && saved.targets[tKey] !== "") {
+            targetInput.value = saved.targets[tKey];
+          }
+          targetInput.addEventListener("input", () => {
+            saved.targets[tKey] = targetInput.value;
+            persist();
+            recalc();
+          });
+          targetCell.appendChild(targetInput);
+          row.appendChild(targetCell);
+
+          members.forEach((_, mIdx) => {
+            const cell = document.createElement("div");
+            cell.className = "time-cell";
+            const input = document.createElement("input");
+            input.type = "number";
+            input.step = "0.5";
+            input.min = "0";
+            input.placeholder = "–";
+            input.className = "time-input";
+            input.dataset.cat = catId;
+            input.dataset.member = mIdx;
+            const key = `${currentSub}_${mIdx}`;
+            if (saved.hours[key] !== undefined && saved.hours[key] !== "") {
+              input.value = saved.hours[key];
+            }
+            input.addEventListener("input", () => {
+              saved.hours[key] = input.value;
+              persist();
+              recalc();
+            });
+            cell.appendChild(input);
+            row.appendChild(cell);
+          });
+          const sumCell = document.createElement("div");
+          sumCell.className = "time-cell sum";
+          sumCell.textContent = "0";
+          row.appendChild(sumCell);
+        }
+        timeRowsContainer.appendChild(row);
+      });
+
+      function fmt(n) {
+        return Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".", ",");
+      }
+
+      function recalc() {
+        const catTotals = {};
+        const catTargets = {};
+        const memberTotals = [0, 0, 0, 0, 0];
+        let grandTarget = 0;
+
+        document.querySelectorAll('#time-rows .time-row[data-type="sub"]').forEach((row) => {
+          const catId = row.dataset.cat;
+          if (!catTotals[catId]) catTotals[catId] = [0, 0, 0, 0, 0];
+          if (catTargets[catId] === undefined) catTargets[catId] = 0;
+
+          const tVal = parseFloat(row.querySelector(".target-input").value) || 0;
+          catTargets[catId] += tVal;
+          grandTarget += tVal;
+
+          let rowSum = 0;
+          row.querySelectorAll('.time-input:not(.target-input)').forEach((inp) => {
+            const m = Number(inp.dataset.member);
+            const val = parseFloat(inp.value) || 0;
+            catTotals[catId][m] += val;
+            memberTotals[m] += val;
+            rowSum += val;
+          });
+          row.querySelector(".time-cell.sum").textContent = rowSum > 0 ? fmt(rowSum) : "0";
+        });
+
+        document.querySelectorAll('#time-rows .time-row[data-type="cat"]').forEach((row) => {
+          const catId = row.dataset.cat;
+          row.querySelector('[data-role="cat-target"]').textContent = fmt(catTargets[catId] || 0);
+
+          const arr = catTotals[catId] || [0, 0, 0, 0, 0];
+          let catSum = 0;
+          arr.forEach((v, m) => {
+            row.querySelector(`.time-cell[data-member="${m}"]`).textContent = fmt(v);
+            catSum += v;
+          });
+          row.querySelector(".time-cell.sum").textContent = fmt(catSum);
+        });
+
+        const footCells = document.querySelectorAll("#time-foot .time-cell");
+        let grandTotal = 0;
+        footCells[0].textContent = fmt(grandTarget);
+        memberTotals.forEach((v, m) => {
+          footCells[m + 1].textContent = fmt(v);
+          grandTotal += v;
+        });
+        footCells[6].textContent = fmt(grandTotal);
+      }
+
+      recalc();
     })();
   </script>
 </div>
